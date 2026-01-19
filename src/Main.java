@@ -6,9 +6,10 @@ public class Main {
         int num;
         do {
             System.out.println("\n--- Sistema MedPay ---");
+            System.out.print("Digite a opção: ");
             System.out.println("1 - Cadastrar Usuário");
             System.out.println("0 - Sair");
-            System.out.print("Digite a opção: ");
+
 
             num = input.nextInt();
 
