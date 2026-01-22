@@ -9,7 +9,7 @@ public class Main {
         int opcao;
 
         do {
-            System.out.println("\n--- SISTEMA MEDPAY ---");
+            System.out.println("\n--- SISTEMA MEDServicePAY ---");
 
             if (gerenciador.getUsuarioLogado() == null) {
                 System.out.println("1 - Criar Conta");
