@@ -1,5 +1,5 @@
 public class PainelMedico {
-    private String nome;
+    private  String nome;
     private double preco;
     private final String tipo;
 

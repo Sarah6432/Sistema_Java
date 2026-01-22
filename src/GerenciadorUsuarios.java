@@ -183,4 +183,8 @@ public class GerenciadorUsuarios {
     public ArrayList<PainelMedico> getListaServicosMedicamentos() {
         return listaServicosMedicamentos;
     }
+    public ArrayList<Usuario> getListaDeUsuarios() {
+        return listaDeUsuarios;
+    }
+
 }

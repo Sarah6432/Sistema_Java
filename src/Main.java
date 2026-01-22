@@ -1,65 +1,71 @@
 import java.util.Scanner;
+import java.util.ArrayList;
 
 public class Main {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         GerenciadorUsuarios gerenciador = new GerenciadorUsuarios();
+        PainelFuncionario painelFunc = new PainelFuncionario();
         int opcao;
 
         do {
             System.out.println("\n--- SISTEMA MEDPAY ---");
 
             if (gerenciador.getUsuarioLogado() == null) {
-                System.out.println("1 - Não possuo conta (Cadastrar)");
+                System.out.println("1 - Criar Conta");
                 System.out.println("2 - Fazer Login");
                 System.out.println("0 - Sair");
             } else {
-                System.out.println("Bem-vindo(a), " + gerenciador.getUsuarioLogado().getNome() + "!");
+                Usuario logado = gerenciador.getUsuarioLogado();
+                System.out.println("Logado como: " + logado.getNome() + " [" + logado.getTipo() + "]");
 
-                if (gerenciador.getUsuarioLogado().getTipo().equalsIgnoreCase("Médico")) {
-                    System.out.println("3 - Acessar Painel Médico (Serviços/Pacientes)");
+                if (logado.getTipo().equalsIgnoreCase("Médico")) {
+                    System.out.println("3 - Gerenciar Painel (Serviços/Preços)");
+                    System.out.println("4 - Atender Paciente (Lançar Serviços/Medicamentos)");
                 } else {
-                    System.out.println("3 - Acessar Painel Financeiro (Pacientes)");
+                    System.out.println("3 - Ver Meus Serviços/Extrato");
                 }
 
-                System.out.println("4 - Logout (Sair da conta)");
+                System.out.println("5 - Logout");
                 System.out.println("0 - Fechar Sistema");
             }
 
-            System.out.print("\nEscolha uma opção: ");
+            System.out.print("\nEscolha: ");
             try {
                 opcao = Integer.parseInt(input.nextLine());
-            } catch (NumberFormatException e) {
-                opcao = -1;
-            }
+            } catch (Exception e) { opcao = -1; }
 
             switch (opcao) {
-                case 1:
-                    gerenciador.executarCadastro();
-                    break;
-                case 2:
-                    gerenciador.fazerLogin();
-                    break;
-                case 3:
+                case 1 -> gerenciador.executarCadastro();
+                case 2 -> gerenciador.fazerLogin();
+                case 3 -> {
                     if (gerenciador.getUsuarioLogado() != null) {
                         if (gerenciador.getUsuarioLogado().getTipo().equalsIgnoreCase("Médico")) {
                             gerenciador.gerenciarPainel(input);
                         } else {
-                            PainelPaciente painelP = new PainelPaciente();
-                            painelP.exibirMenuPaciente(input, gerenciador);
+                            System.out.println("\n--- MEUS AGENDAMENTOS ---");
+                            ArrayList<PainelMedico> meusItens = gerenciador.getUsuarioLogado().getServicosAgendados();
+                            if (meusItens.isEmpty()) {
+                                System.out.println("Você não possui serviços marcados.");
+                            } else {
+                                double total = 0;
+                                for (PainelMedico p : meusItens) {
+                                    System.out.println("- " + p);
+                                    total += p.getPreco();
+                                }
+                                System.out.printf("Total a pagar: R$ %.2f\n", total);
+                            }
                         }
-                    } else {
-                        System.out.println("❌ Erro: Você precisa estar logado!");
                     }
-                    break;
-                case 4:
-                    gerenciador.logout();
-                    break;
-                case 0:
-                    System.out.println("Encerrando MedPay. Até logo!");
-                    break;
-                default:
-                    System.out.println("⚠️ Opção inválida!");
+                }
+                case 4 -> {
+                    if (gerenciador.getUsuarioLogado() != null && gerenciador.getUsuarioLogado().getTipo().equalsIgnoreCase("Médico")) {
+                        painelFunc.exibirMenu(input, gerenciador);
+                    }
+                }
+                case 5 -> gerenciador.logout();
+                case 0 -> System.out.println("Até logo!");
+                default -> System.out.println("Opção inválida!");
             }
         } while (opcao != 0);
 
