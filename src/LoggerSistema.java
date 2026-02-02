@@ -19,5 +19,6 @@ public class LoggerSistema {
             System.out.println("Erro ao gravar log.");
         }
     }
+    //so pra atualizar
 }
 
