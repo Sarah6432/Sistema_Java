@@ -22,11 +22,14 @@ public class Main {
                 if (logado.getTipo().equalsIgnoreCase("Médico")) {
                     System.out.println("3 - Gerenciar Painel (Serviços/Preços)");
                     System.out.println("4 - Atender Paciente (Lançar Serviços/Medicamentos)");
+                    System.out.println("5 - Relatório de usuários");
+                    System.out.println("6 - Relatório de serviços/medicamentos");
+
                 } else {
                     System.out.println("3 - Ver Meus Serviços/Extrato");
                 }
 
-                System.out.println("5 - Logout");
+                System.out.println("7 - Logout");
                 System.out.println("0 - Fechar Sistema");
             }
 
@@ -63,8 +66,18 @@ public class Main {
                         painelFunc.exibirMenu(input, gerenciador);
                     }
                 }
-                case 5 -> gerenciador.logout();
-                case 0 -> System.out.println("Até logo!");
+                case 5 -> gerenciador.gerarRelatorioUsuarios();
+                case 6 -> gerenciador.gerarRelatorioServicos();
+                case 7 -> gerenciador.logout();
+                case 0 -> {
+                    if (gerenciador.getUsuarioLogado() != null) {
+                        LoggerSistema.registrar(
+                                gerenciador.getUsuarioLogado().getNome(),
+                                "Encerramento do sistema"
+                        );
+                    }
+                    System.out.println("Até logo!");
+                }
                 default -> System.out.println("Opção inválida!");
             }
         } while (opcao != 0);

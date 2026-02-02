@@ -58,7 +58,14 @@ public class GerenciadorUsuarios {
 
         String tipo = lerCampoObrigatorio(sc, "Tipo (Médico/Paciente)");
         listaDeUsuarios.add(new Usuario(nome, email, senha, tipo, cpf));
+
+        LoggerSistema.registrar(
+                "SISTEMA",
+                "Cadastro de usuário: " + nome + " (" + tipo + ")"
+        );
+
         System.out.println("✅ Cadastro realizado com sucesso!");
+
     }
 
     public void fazerLogin() {
@@ -70,14 +77,27 @@ public class GerenciadorUsuarios {
         for (Usuario u : listaDeUsuarios) {
             if (u.getEmail().equalsIgnoreCase(email) && u.getSenha().equals(senha)) {
                 usuarioLogado = u;
+
+                LoggerSistema.registrar(
+                        u.getNome(),
+                        "Login no sistema"
+                );
+
                 System.out.println("🔓 Login realizado! Bem-vindo(a), " + u.getNome());
                 return;
+
             }
         }
         System.out.println("❌ Usuário não encontrado ou senha incorreta.");
     }
 
     public void logout() {
+        if (usuarioLogado != null) {
+            LoggerSistema.registrar(
+                    usuarioLogado.getNome(),
+                    "Logout do sistema"
+            );
+        }
         usuarioLogado = null;
         System.out.println("Sessão finalizada.");
     }
@@ -121,6 +141,12 @@ public class GerenciadorUsuarios {
         double preco = Double.parseDouble(sc.nextLine());
 
         listaServicosMedicamentos.add(new PainelMedico(nome, preco, tipo));
+
+        LoggerSistema.registrar(
+                usuarioLogado.getNome(),
+                "Cadastro de " + tipo + ": " + nome
+        );
+
         System.out.println("✅ " + tipo + " adicionado!");
     }
 
@@ -146,6 +172,12 @@ public class GerenciadorUsuarios {
             System.out.print("Novo preço: ");
             double novoPreco = Double.parseDouble(sc.nextLine());
             listaServicosMedicamentos.get(i).setPreco(novoPreco);
+
+            LoggerSistema.registrar(
+                    usuarioLogado.getNome(),
+                    "Alteração de preço do item: " + listaServicosMedicamentos.get(i).getNome()
+            );
+
             System.out.println("✅ Preço atualizado!");
         } else {
             System.out.println("❌ Índice inválido.");
@@ -160,7 +192,15 @@ public class GerenciadorUsuarios {
         int i = Integer.parseInt(sc.nextLine());
 
         if (i >= 0 && i < listaServicosMedicamentos.size()) {
+            String nomeItem = listaServicosMedicamentos.get(i).getNome();
             listaServicosMedicamentos.remove(i);
+
+            LoggerSistema.registrar(
+                    usuarioLogado.getNome(),
+                    "Remoção de item: " + nomeItem
+            );
+
+
             System.out.println("✅ Item removido com sucesso.");
         }
     }
@@ -176,7 +216,14 @@ public class GerenciadorUsuarios {
         int i = Integer.parseInt(sc.nextLine());
 
         if (i >= 0 && i < listaDeUsuarios.size()) {
+            Usuario removido = listaDeUsuarios.get(i);
             listaDeUsuarios.remove(i);
+
+            LoggerSistema.registrar(
+                    usuarioLogado.getNome(),
+                    "Remoção de usuário: " + removido.getNome()
+            );
+
             System.out.println("✅ Usuário removido!");
         }
     }
@@ -186,5 +233,27 @@ public class GerenciadorUsuarios {
     public ArrayList<Usuario> getListaDeUsuarios() {
         return listaDeUsuarios;
     }
+
+    public void gerarRelatorioUsuarios() {
+        Relatorios.listarUsuarios(listaDeUsuarios);
+
+        LoggerSistema.registrar(
+                usuarioLogado != null ? usuarioLogado.getNome() : "SISTEMA",
+                "Geração de relatório de usuários"
+        );
+    }
+
+    public void gerarRelatorioServicos() {
+        Relatorios.listarServicos(listaServicosMedicamentos);
+
+        LoggerSistema.registrar(
+                usuarioLogado != null ? usuarioLogado.getNome() : "SISTEMA",
+                "Geração de relatório de serviços/medicamentos"
+        );
+    }
+    public ArrayList<Usuario> getListaUsuarios() {
+        return listaDeUsuarios;
+    }
+
 
 }

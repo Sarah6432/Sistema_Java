@@ -13,6 +13,7 @@ public class PainelFuncionario {
             System.out.println("1. Marcar Serviço/Medicamento para este paciente");
             System.out.println("2. Ver serviços marcados deste paciente");
             System.out.println("3. Desmarcar serviço");
+            System.out.println("4. Relatorio de agendamentos");
             System.out.println("0. Escolher outro paciente / Voltar");
             System.out.print("Escolha: ");
 
@@ -24,6 +25,43 @@ public class PainelFuncionario {
                 case 1 -> marcarParaPaciente(sc, gerenciador, pacienteAlvo);
                 case 2 -> listarMarcados(pacienteAlvo);
                 case 3 -> desmarcarParaPaciente(sc, pacienteAlvo);
+                case 4 -> {
+                    System.out.print("Digite o nome do paciente: ");
+                    String nomePaciente = sc.nextLine();
+
+                    Usuario paciente = buscarPacientePorNome(nomePaciente, gerenciador);
+
+                    if (paciente != null) {
+
+                        System.out.println("\n📋 AGENDAMENTOS DO PACIENTE: " + paciente.getNome());
+
+                        if (paciente.getServicosAgendados().isEmpty()) {
+                            System.out.println("Nenhum agendamento encontrado.");
+                        } else {
+                            for (PainelMedico p : paciente.getServicosAgendados()) {
+                                System.out.println(
+                                        "Item: " + p.getNome() +
+                                                " | Tipo: " + p.getTipo() +
+                                                " | Preço: R$ " + p.getPreco()
+                                );
+                            }
+                        }
+
+                        LoggerSistema.registrar(
+                                gerenciador.getUsuarioLogado().getNome(),
+                                "Geração de relatório de agendamentos do paciente " + paciente.getNome()
+                        );
+
+                    } else {
+                        System.out.println("Paciente não encontrado.");
+                    }
+                }
+
+
+
+
+
+
                 case 0 -> System.out.println("Saindo do atendimento atual...");
                 default -> System.out.println("⚠️ Opção inválida.");
             }
@@ -57,6 +95,13 @@ public class PainelFuncionario {
 
         if (index >= 0 && index < disponiveis.size()) {
             paciente.getServicosAgendados().add(disponiveis.get(index));
+
+            LoggerSistema.registrar(
+                    gerenciador.getUsuarioLogado().getNome(),
+                    "Agendamento de " + disponiveis.get(index).getNome() +
+                            " para paciente " + paciente.getNome()
+            );
+
             System.out.println("✅ Item adicionado ao prontuário de " + paciente.getNome());
         }
     }
@@ -84,8 +129,32 @@ public class PainelFuncionario {
         int index = Integer.parseInt(sc.nextLine());
 
         if (index >= 0 && index < paciente.getServicosAgendados().size()) {
+            String nomeItem = paciente.getServicosAgendados().get(index).getNome();
             paciente.getServicosAgendados().remove(index);
+
+            LoggerSistema.registrar(
+                    "SISTEMA",
+                    "Remoção de item do paciente " + paciente.getNome() +
+                            ": " + nomeItem
+            );
+
             System.out.println("✅ Item removido.");
+
         }
     }
+
+    private Usuario buscarPacientePorNome(
+            String nome,
+            GerenciadorUsuarios gerenciador
+    ) {
+        for (Usuario u : gerenciador.getListaUsuarios()) {
+            if (u.getTipo().equalsIgnoreCase("Paciente")
+                    && u.getNome().equalsIgnoreCase(nome)) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+
 }
